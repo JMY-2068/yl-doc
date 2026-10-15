@@ -31,6 +31,7 @@
 
             <div class="yl-hero__actions">
                 <a class="yl-btn yl-btn--primary" href="https://edit.filtereditor.cn/" target="_blank" rel="noopener">打开编辑器</a>
+                <button class="yl-btn yl-btn--ghost" type="button" aria-haspopup="dialog" @click="openMp">使用小程序</button>
                 <a class="yl-btn yl-btn--ghost" href="https://mp.weixin.qq.com/s/Axm4ucwmJ6-642G8G7kQfA" target="_blank" rel="noopener">物价榜介绍</a>
                 <a class="yl-btn yl-btn--ghost" href="/download.html">下载懒人包</a>
                 <a class="yl-btn yl-btn--ghost" href="/base/intro.html">先看教程</a>
@@ -47,10 +48,22 @@
 
         <div class="yl-hero__scroll" aria-hidden="true"><span>向下滚动</span><i></i></div>
     </section>
+
+    <!-- 使用小程序弹窗：与 section 平级挂到 .yl-home 下（同 WaypointNav 的 fixed 先例，避开 hero 的 overflow: clip） -->
+    <Transition name="yl-mp">
+        <div v-if="mpOpen" class="yl-mp" role="dialog" aria-modal="true" aria-label="使用小程序" @click.self="closeMp">
+            <div class="yl-mp__card">
+                <button ref="mpCloseBtn" class="yl-mp__close" type="button" aria-label="关闭弹窗" @click="closeMp">×</button>
+                <img class="yl-mp__qr" src="/小程序.jpg" alt="一乐过滤小程序码" width="258" height="258" />
+                <p class="yl-mp__title">一乐过滤 · 小程序</p>
+                <p class="yl-mp__tip">实时查看过滤最新版本、物价和教程</p>
+            </div>
+        </div>
+    </Transition>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue"
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useSiteVersions } from "../composables/useSiteVersions"
 import gsap from "gsap"
 import { SplitText } from "gsap/SplitText"
@@ -172,6 +185,38 @@ function animateCount(el: HTMLElement, target: number) {
 
 const { poe1, poe2, fetchSiteVersions } = useSiteVersions()
 
+// —— 使用小程序弹窗 ——
+const mpOpen = ref(false)
+const mpCloseBtn = ref<HTMLElement>()
+let mpReturnFocus: HTMLElement | null = null
+
+function openMp() {
+    // 关闭后焦点还给触发按钮（键盘/读屏友好）
+    mpReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    mpOpen.value = true
+}
+
+function closeMp() {
+    mpOpen.value = false
+}
+
+function onMpKeydown(e: KeyboardEvent) {
+    if (e.key === "Escape") closeMp()
+}
+
+watch(mpOpen, (open) => {
+    if (open) {
+        document.addEventListener("keydown", onMpKeydown)
+        document.body.style.overflow = "hidden"
+        nextTick(() => mpCloseBtn.value?.focus())
+    }
+    else {
+        document.removeEventListener("keydown", onMpKeydown)
+        document.body.style.overflow = ""
+        mpReturnFocus?.focus()
+    }
+})
+
 onMounted(() => {
     fetchSiteVersions()
     if (!root.value) return
@@ -248,6 +293,9 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     mm?.revert()
+    // 弹窗开着离开首页时兜底还原（watch 不会随卸载触发）
+    document.removeEventListener("keydown", onMpKeydown)
+    document.body.style.overflow = ""
 })
 </script>
 
@@ -474,6 +522,9 @@ onBeforeUnmount(() => {
     align-items: center;
     padding: 13px 30px;
     border-radius: var(--yl-radius);
+    /* button 元素默认不继承字体与指针样式（a 标签天然有，加上对两者无副作用） */
+    font-family: inherit;
+    cursor: pointer;
     font-weight: 600;
     font-size: 15px;
     letter-spacing: 0.06em;
@@ -606,5 +657,114 @@ onBeforeUnmount(() => {
         transform: scaleY(1);
         opacity: 0;
     }
+}
+
+/* —— 使用小程序弹窗（z 高于右侧导航 40 / 彩蛋 60，遮盖全站浮层） —— */
+.yl-mp {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(5, 5, 8, 0.74);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.yl-mp__card {
+    position: relative;
+    width: min(340px, 92vw);
+    padding: 34px 28px 28px;
+    text-align: center;
+    background: var(--yl-bg-elevated);
+    border: 1px solid var(--yl-border-strong);
+    border-radius: var(--yl-radius-lg);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6), 0 0 48px rgba(232, 162, 60, 0.1);
+}
+
+.yl-mp__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--yl-text-faint);
+    font-size: 20px;
+    line-height: 1;
+    font-family: inherit;
+    cursor: pointer;
+    transition-property: color, border-color, background-color;
+    transition-duration: 0.2s;
+    transition-timing-function: ease;
+
+    &:hover,
+    &:focus-visible {
+        color: var(--yl-gold-bright);
+        border-color: var(--yl-border-strong);
+        background: rgba(232, 162, 60, 0.08);
+    }
+}
+
+.yl-mp__qr {
+    display: block;
+    width: min(224px, 58vw);
+    height: auto;
+    margin: 0 auto;
+    border-radius: var(--yl-radius);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+.yl-mp__title {
+    margin-top: 18px;
+    font-family: var(--yl-font-display);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.08em;
+    color: var(--yl-text-primary);
+}
+
+.yl-mp__tip {
+    margin-top: 8px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--yl-text-secondary);
+}
+
+/* 弹窗进出场：遮罩淡入淡出 + 卡片上浮缩放（transition 拆 longhand，规避构建管线吃掉简写内 var() 的问题） */
+.yl-mp-enter-active,
+.yl-mp-leave-active {
+    transition-property: opacity;
+    transition-duration: 0.22s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yl-mp-enter-active .yl-mp__card,
+.yl-mp-leave-active .yl-mp__card {
+    transition-property: opacity, transform;
+    transition-duration: 0.28s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yl-mp-enter-from,
+.yl-mp-leave-to {
+    opacity: 0;
+}
+
+.yl-mp-enter-from .yl-mp__card {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+}
+
+.yl-mp-leave-to .yl-mp__card {
+    opacity: 0;
+    transform: scale(0.97);
 }
 </style>
