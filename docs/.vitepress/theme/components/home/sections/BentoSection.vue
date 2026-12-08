@@ -60,6 +60,7 @@ const soundAuthors = [
     { name: "呆哈拿", avatar: "呆哈拿.png" },
     { name: "天天有一只天天", avatar: "天天有一只天天.png" },
     { name: "就叫倩儿呀", avatar: "就叫倩儿呀.webp" },
+    { name: "灯灯", avatar: "灯灯.webp" },
 ]
 
 const failedAvatars = ref(new Set<string>())

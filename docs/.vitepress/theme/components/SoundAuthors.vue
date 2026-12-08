@@ -32,6 +32,18 @@ const soundVersions = [
     platform: 'B站',
     url: 'https://space.bilibili.com/1187299907',
   },
+  {
+    name: '就叫倩儿呀',
+    avatar: '/assets/avatar/就叫倩儿呀.png',
+    platform: 'B站',
+    url: 'https://space.bilibili.com/3632320089164460',
+  },
+  {
+    name: '六扇门灯灯',
+    avatar: '/assets/avatar/灯灯.png',
+    platform: 'B站',
+    url: 'https://space.bilibili.com/517102579',
+  },
 ]
 
 const poe1Url = ref('')
@@ -139,8 +151,8 @@ const soundList = [
 }
 
 .authors-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -150,7 +162,6 @@ const soundList = [
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  flex: 1;
   min-width: 0;
   padding: 8px;
   border-radius: 8px;
@@ -261,5 +272,11 @@ const soundList = [
 
 .download-btn:hover {
   background: var(--vp-c-brand-2, #edb776);
+}
+
+@media (max-width: 640px) {
+  .authors-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>
