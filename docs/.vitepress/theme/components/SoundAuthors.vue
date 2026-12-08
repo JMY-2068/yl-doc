@@ -4,19 +4,19 @@ import { ref, onMounted } from 'vue'
 const soundVersions = [
   {
     name: '可爱妹妹',
-    avatar: '/assets/avatar/可爱妹妹.png',
+    avatar: '/assets/avatar/可爱妹妹.webp',
     platform: '',
     url: '',
   },
   {
     name: '温柔姐姐',
-    avatar: '/assets/avatar/温柔姐姐.png',
+    avatar: '/assets/avatar/温柔姐姐.webp',
     platform: '',
     url: '',
   },
   {
     name: '小结巴',
-    avatar: '/assets/avatar/小结巴.png',
+    avatar: '/assets/avatar/小结巴.webp',
     platform: '抖音',
     url: 'https://v.douyin.com/ENx-T8bBb38',
   },
@@ -34,13 +34,13 @@ const soundVersions = [
   },
   {
     name: '就叫倩儿呀',
-    avatar: '/assets/avatar/就叫倩儿呀.png',
+    avatar: '/assets/avatar/就叫倩儿呀.webp',
     platform: 'B站',
     url: 'https://space.bilibili.com/3632320089164460',
   },
   {
     name: '六扇门灯灯',
-    avatar: '/assets/avatar/灯灯.png',
+    avatar: '/assets/avatar/灯灯.webp',
     platform: 'B站',
     url: 'https://space.bilibili.com/517102579',
   },
